@@ -636,7 +636,8 @@ async function afterLogin(){
 async function bootApp(){
  if(!CLOUD_MODE){initUI();return}
  if(!window.supabase){showLogin('No se pudo cargar la librería de conexión.');return}
- CLOUD.sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'apsa_auth'}});
+ try{if(CFG.keepSession!==true)localStorage.removeItem('apsa_auth')}catch(e){}
+ CLOUD.sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'apsa_auth',storage:(CFG.keepSession===true?window.localStorage:window.sessionStorage)}});
  CLOUD.sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'&&CLOUD.profile)location.reload()});
  const {data}=await CLOUD.sb.auth.getSession();
  if(!data.session){let m='';try{m=localStorage.getItem('apsa_msg')||'';localStorage.removeItem('apsa_msg')}catch(_){}showLogin(m);return}
