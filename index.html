@@ -210,6 +210,16 @@ body.role-jefe [data-cat][data-act="new"],body.role-jefe [data-cat][data-act="ed
 
 /* ===== Operador: reportes desde el celular y marcas para jefe/administrador ===== */
 .odsfilters{flex-wrap:wrap!important}
+.pres{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;white-space:nowrap}.pres i{width:9px;height:9px;border-radius:50%;background:#b8c3d0;display:inline-block}
+.pres.on{color:#0e7a4f;font-weight:700}.pres.on i{background:#1fb76f;box-shadow:0 0 0 0 #1fb76f88;animation:presping 1.8s ease-out infinite}
+.pres.rec i{background:#e9a23b}.pres.off{color:var(--muted)}
+@keyframes presping{0%{box-shadow:0 0 0 0 #1fb76f88}100%{box-shadow:0 0 0 8px #1fb76f00}}
+@media(prefers-reduced-motion:reduce){.pres.on i{animation:none}}
+.keep{display:flex;align-items:center;gap:9px;margin:4px 0 14px;font-size:14px;color:#41546a;font-weight:500;cursor:pointer}.keep input{width:19px;height:19px;min-width:0;margin:0;accent-color:#2f80c9}
+.mnew{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:20px;background:#e5484d;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.4px;animation:navblink 1.1s ease-in-out infinite}
+.mnewbar{margin:12px 14px 0;padding:13px 14px;background:#e5484d;color:#fff;border-radius:12px;display:flex;align-items:center;gap:10px;justify-content:space-between;font-weight:700;font-size:15px;box-shadow:0 6px 18px #e5484d55}
+.mnewbar button{background:#fff;color:#c43338;padding:9px 12px;border-radius:9px;font-weight:800;font-size:13px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.mnew{animation:none}}
 .ms{position:relative;display:inline-block}
 .ms-btn{background:#fff!important;color:var(--text)!important;border:1px solid #d5dce6!important;border-radius:9px!important;padding:9px 30px 9px 12px!important;min-width:165px;text-align:left;font-weight:500!important;box-shadow:none!important;position:relative;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 .ms-btn::after{content:"";position:absolute;right:11px;top:50%;width:7px;height:7px;border-right:2px solid #6b7c90;border-bottom:2px solid #6b7c90;transform:translateY(-70%) rotate(45deg)}
@@ -252,7 +262,7 @@ body.role-jefe [data-cat][data-act="new"],body.role-jefe [data-cat][data-act="ed
 <div id="loginScreen"><form class="lgbox" onsubmit="doLogin(event)" autocomplete="on"><div class="lgbrand"><div class="logo">A</div><div><strong>APSA MANTENIMIENTO</strong><small>Control integral de flota</small></div></div>
 <label for="loginUser">Usuario</label><input id="loginUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ej. ivan.dzul">
 <label for="loginPass">Contraseña</label><input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="••••••••">
-<button id="loginBtn" type="submit">Entrar</button><div id="loginErr" role="alert"></div></form></div>
+<label class="keep"><input type="checkbox" id="loginKeep"> Mantener sesión abierta en este dispositivo</label><button id="loginBtn" type="submit">Entrar</button><div id="loginErr" role="alert"></div></form></div>
 <div id="mobileApp"></div>
 <div class="app">
 <aside class="sidebar">
@@ -442,7 +452,7 @@ units:{page:'units',title:'Catálogo de unidades',sub:'Unidades económicas, dat
  cols:[['Unidad',u=>'<strong>'+escHtml(u.id)+'</strong>'],['División',u=>'<span class="badge b-blue">'+escHtml(u.division||'—')+'</span>'],['Configuración',u=>escHtml(u.type||'—')],['Placa',u=>escHtml(u.plate||'—')],['No. de serie',u=>escHtml(u.serial||'—')],['Kilometraje',u=>Number(u.km||0).toLocaleString('es-MX')+' km','num'],['ODS',u=>db.ods.filter(o=>o.unit===u.id).length,'num']],
  extra:u=>'<button type="button" class="secondary rowbtn" data-cat="units" data-act="file" data-key="'+escHtml(u.id)+'">Expediente</button>'},
 staff:{page:'catalogStaff',title:'Personal de taller',sub:'Mecánicos y personal que puede recibir actividades.',add:'＋ Alta de personal',ph:'Buscar por alias, puesto o teléfono…',list:()=>db.staff,key:p=>p.id,label:p=>p.name,form:id=>openPersonForm('staff',id),text:p=>[p.name,p.firstNames,p.firstSurname,p.secondSurname,p.position,p.phone],
- cols:[['Alias para asignaciones',p=>{const f=[p.firstNames,p.firstSurname,p.secondSurname].filter(Boolean).join(' ');return '<strong>'+escHtml(p.name)+'</strong>'+(f&&f!==p.name?'<br><span class="muted">'+escHtml(f)+'</span>':'')}],['Puesto / especialidad',p=>escHtml(p.position||'—')],['Teléfono',p=>escHtml(p.phone||'—')],['Actividades abiertas',p=>staffOpenActs(p.name).length,'num']]},
+ cols:[['Alias para asignaciones',p=>{const f=[p.firstNames,p.firstSurname,p.secondSurname].filter(Boolean).join(' ');return '<strong>'+escHtml(p.name)+'</strong>'+(f&&f!==p.name?'<br><span class="muted">'+escHtml(f)+'</span>':'')}],['Puesto / especialidad',p=>escHtml(p.position||'—')],['Teléfono',p=>escHtml(p.phone||'—')],['Conexión',p=>presCell(p.id)],['Actividades abiertas',p=>staffOpenActs(p.name).length,'num']]},
 ops:{page:'catalogOperators',title:'Operadores',sub:'Padrón de operadores de APSA.',add:'＋ Alta de operador',ph:'Buscar por nombre, teléfono o licencia…',list:()=>db.operators,key:p=>p.id,label:p=>p.name,form:id=>openPersonForm('operators',id),text:p=>[p.name,p.phone,p.license],
  cols:[['Nombre completo',p=>'<strong>'+escHtml(p.name)+'</strong>'],['Teléfono',p=>escHtml(p.phone||'—')],['Licencia',p=>escHtml(p.license||'—')],['Vigencia de licencia',p=>p.licenseExpiry?fmtDate(p.licenseExpiry)+(p.licenseExpiry<new Date().toISOString().slice(0,10)?' <span class="badge b-red">Vencida</span>':''):'—']]},
 vendors:{page:'catalogVendors',title:'Catálogo de proveedores',sub:'Datos fiscales, contactos y condiciones de crédito.',add:'＋ Alta de proveedor',ph:'Buscar por nombre, razón social, RFC, ciudad o contacto…',list:()=>db.vendors,key:v=>v.id,label:v=>v.name,form:id=>openVendorForm(id),text:v=>[v.name,v.legalName,v.rfc,v.address,v.city,v.state,v.contact1,v.contact2,v.phone1,v.phone2],
@@ -452,9 +462,24 @@ const unitOpen=u=>db.ods.filter(o=>o.unit===u.id&&o.status!=='Cerrada').length;
 function unitSit(u){const n=unitOpen(u);return (n?'<span class="badge b-amber">En taller · '+n+' ODS</span>':(isOn(u)?'<span class="badge b-green">Disponible</span>':'<span class="muted">—</span>'))+(CATCTX.over.has(u.id)?' <span class="badge b-red">Preventivo vencido</span>':'')}
 function staffSit(p){const n=staffOpenActs(p.name).length;return n?'<span class="badge b-amber">Con '+n+' actividad'+(n>1?'es':'')+' abierta'+(n>1?'s':'')+'</span>':(isOn(p)?'<span class="badge b-green">Sin carga</span>':'<span class="muted">—</span>')}
 Object.assign(CATS.units,{offLabel:'Inhabilitada',busy:u=>unitOpen(u)>0,sitOpts:[['busy','En taller'],['free','Disponibles']],kpis:l=>{const v=l.filter(isOn),b=v.filter(x=>unitOpen(x)>0).length;return [['Unidades vigentes',v.length,'#14375c','en catálogo para generar ODS'],['En taller',b,'#e9a23b','con ODS abiertas'],['Disponibles',v.length-b,'#16865c','sin ODS abiertas'],['Inhabilitadas',l.length-v.length,'#c94b4b','fuera de catálogo']]}});
-Object.assign(CATS.staff,{offLabel:'Inhabilitado',busy:p=>staffOpenActs(p.name).length>0,sitOpts:[['busy','Con actividades abiertas'],['free','Sin carga']],kpis:l=>{const v=l.filter(isOn),b=v.filter(x=>staffOpenActs(x.name).length>0).length;return [['Personal vigente',v.length,'#14375c','puede recibir actividades'],['Con actividades abiertas',b,'#e9a23b','con trabajo en curso'],['Sin carga',v.length-b,'#16865c','disponible para asignar'],['Inhabilitados',l.length-v.length,'#c94b4b','fuera de catálogo']]}});
+Object.assign(CATS.staff,{offLabel:'Inhabilitado',busy:p=>staffOpenActs(p.name).length>0,sitOpts:[['busy','Con actividades abiertas'],['free','Sin carga']],kpis:l=>{const v=l.filter(isOn),b=v.filter(x=>staffOpenActs(x.name).length>0).length;return [['Personal vigente',v.length,'#14375c','puede recibir actividades'],['Con actividades abiertas',b,'#e9a23b','con trabajo en curso'],['Sin carga',v.length-b,'#16865c','disponible para asignar'],['Inhabilitados',l.length-v.length,'#c94b4b','fuera de catálogo'],['En línea ahora',presOnlineCount(),'#1fb76f',PRES.ok?'con la app abierta':'requiere el script 05']]}});
 CATS.units.cols.splice(1,0,['Situación operativa',unitSit]);CATS.units.cols=CATS.units.cols.filter(x=>!['Placa','No. de serie','ODS'].includes(x[0]));CATS.units.cols.splice(4,0,['Placa / Serie',u=>'<strong>'+escHtml(u.plate||'—')+'</strong><br><span class="muted">'+escHtml(u.serial||'—')+'</span>']);
 CATS.staff.cols=CATS.staff.cols.filter(x=>x[0]!=='Actividades abiertas');CATS.staff.cols.splice(1,0,['Situación operativa',staffSit]);
+/* ---- Conexión del personal de taller (última vez que tuvieron la app abierta) ---- */
+const PRES={map:{},offset:0,ok:false,timer:null};
+const PRES_ONLINE_MS=150000;
+const presNow=()=>Date.now()+PRES.offset;
+function presOnlineCount(){return Object.values(PRES.map).filter(t=>t&&presNow()-t<PRES_ONLINE_MS).length}
+function presText(t){const d=presNow()-t,m=Math.floor(d/60000);if(m<1)return 'hace un momento';if(m<60)return 'hace '+m+' min';const D=new Date(t),hh=D.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false}),dias=Math.floor((new Date(presNow()).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/86400000);
+ if(dias<=0)return 'hoy '+hh;if(dias===1)return 'ayer '+hh;if(dias<7)return D.toLocaleDateString('es-MX',{weekday:'long'})+' '+hh;return D.toLocaleDateString('es-MX',{day:'2-digit',month:'short'})+' '+hh}
+function presCell(staffId){if(!CLOUD_MODE||!PRES.ok)return '<span class="pres off"><i></i>—</span>';if(!(staffId in PRES.map))return '<span class="pres off" title="Este personal aún no tiene usuario de acceso a la app"><i></i>Sin usuario</span>';
+ const t=PRES.map[staffId];if(!t)return '<span class="pres off"><i></i>Nunca ha entrado</span>';const d=presNow()-t;
+ return d<PRES_ONLINE_MS?'<span class="pres on"><i></i>En línea</span>':'<span class="pres '+(d<3600000?'rec':'off')+'"><i></i>Visto '+presText(t)+'</span>'}
+async function presLoad(){if(!CLOUD_MODE||!CLOUD.sb||!CLOUD.profile||!['admin','jefe'].includes(CLOUD.profile.role))return;
+ try{const {data,error}=await CLOUD.sb.rpc('staff_presence');if(error)throw error;const m={};let so=null;(data||[]).forEach(r=>{m[r.staff_id]=r.last_seen?new Date(r.last_seen).getTime():null;if(r.server_now)so=new Date(r.server_now).getTime()});PRES.map=m;if(so)PRES.offset=so-Date.now();PRES.ok=true}
+ catch(e){PRES.ok=false}
+ if(curPage==='catalogStaff'&&typeof modalOpen==='function'&&!modalOpen()){const t=document.getElementById('catTable');if(t){t.innerHTML=catTable('staff');const k=document.querySelector('.kpisn');if(k){const l=CATS.staff.list();k.innerHTML=CATS.staff.kpis(l).map(x=>'<div class="kpi2" style="--c:'+x[2]+'"><div class="top"><span>'+x[0]+'</span></div><div class="val">'+x[1]+'</div>'+(x[3]?'<div class="foot">'+x[3]+'</div>':'')+'</div>').join('')}}}}
+function presStart(){presLoad();clearInterval(PRES.timer);PRES.timer=setInterval(()=>{if(!document.hidden)presLoad()},30000)}
 function catPage(kind){const c=CATS[kind],l=c.list(),on=l.filter(isOn).length,k=c.kpis?c.kpis(l):[['Registros',l.length,'#14375c'],['Vigentes',on,'#16865c'],['Inhabilitados',l.length-on,'#c94b4b']];
 return head(c.title,c.sub,'<button type="button" data-cat="'+kind+'" data-act="new">'+c.add+'</button>')+'<div class="kpisn">'+k.map(x=>'<div class="kpi2" style="--c:'+x[2]+'"><div class="top"><span>'+x[0]+'</span></div><div class="val">'+x[1]+'</div>'+(x[3]?'<div class="foot">'+x[3]+'</div>':'')+'</div>').join('')+'</div><div class="filters"><input id="catSearch" data-kind="'+kind+'" placeholder="'+c.ph+'">'+(c.sitOpts?'<select id="catSituation"><option value="">Toda la situación operativa</option>'+c.sitOpts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>':'')+'<select id="catStatus"><option value="">Todo el catálogo</option><option value="active">Solo vigentes</option><option value="inactive">Solo inhabilitados</option></select></div><div id="catTable">'+catTable(kind,'','','')+'</div>'}
 function catTable(kind,q0,st0,si0){const c=CATS[kind],all=c.list(),q=(q0??document.getElementById('catSearch')?.value??'').trim().toLocaleLowerCase('es-MX'),st=st0??document.getElementById('catStatus')?.value??'',si=si0??document.getElementById('catSituation')?.value??'';
@@ -648,6 +673,7 @@ function cloudSave(){CLOUD.pending++;setSync('saving');
 function showLogin(msg){document.getElementById('loginScreen').style.display='flex';document.getElementById('loginErr').textContent=msg||'';document.getElementById('loginBtn').disabled=false;document.getElementById('loginBtn').textContent='Entrar'}
 async function doLogin(e){e.preventDefault();const u=document.getElementById('loginUser').value.trim(),p=document.getElementById('loginPass').value;if(!u||!p){document.getElementById('loginErr').textContent='Captura tu usuario y contraseña.';return}
  const email=(u.includes('@')?u:u+'@'+(CFG.userDomain||'apsa.invalid')).toLowerCase(),btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='Entrando…';document.getElementById('loginErr').textContent='';
+ try{localStorage.setItem('apsa_keep',document.getElementById('loginKeep').checked?'1':'0')}catch(_){}
  const {data,error}=await CLOUD.sb.auth.signInWithPassword({email,password:p});
  if(error){showLogin(/Invalid login|invalid_credentials/i.test(error.message+error.code)?'Usuario o contraseña incorrectos.':humanErr(error));return}
  document.getElementById('loginPass').value='';CLOUD.session=data.session;await afterLogin()}
@@ -665,13 +691,19 @@ async function afterLogin(){
   if(CLOUD.profile.role==='operador'){opStart();return}
   for(const T of TBL)CLOUD.snap[T.name]=new Map();
   await fullRefresh();initUI();CLOUD.booted=true;setSync('ok');
+  presStart();
   CLOUD.poll=setInterval(pollChanges,CFG.pollMs||30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollChanges()});
  }catch(e){showLogin('No se pudieron cargar los datos: '+humanErr(e))}}
 async function bootApp(){
  if(!CLOUD_MODE){initUI();return}
  if(!window.supabase){showLogin('No se pudo cargar la librería de conexión.');return}
- try{if(CFG.keepSession!==true)localStorage.removeItem('apsa_auth')}catch(e){}
- CLOUD.sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'apsa_auth',storage:(CFG.keepSession===true?window.localStorage:window.sessionStorage)}});
+ const KEEP=()=>{try{return CFG.keepSession===true||localStorage.getItem('apsa_keep')==='1'}catch(e){return false}};
+ const authStore={getItem:k=>{try{return localStorage.getItem(k)??sessionStorage.getItem(k)}catch(e){return null}},
+  setItem:(k,v)=>{try{if(KEEP()){localStorage.setItem(k,v);sessionStorage.removeItem(k)}else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}}catch(e){}},
+  removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
+ try{if(!KEEP())localStorage.removeItem('apsa_auth')}catch(e){}
+ try{const kc=document.getElementById('loginKeep');if(kc)kc.checked=KEEP()}catch(e){}
+ CLOUD.sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'apsa_auth',storage:authStore}});
  CLOUD.sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'&&CLOUD.profile)location.reload()});
  const {data}=await CLOUD.sb.auth.getSession();
  if(!data.session){let m='';try{m=localStorage.getItem('apsa_msg')||'';localStorage.removeItem('apsa_msg')}catch(_){}showLogin(m);return}
@@ -683,27 +715,49 @@ function initUI(){document.querySelectorAll('.nav .ico').forEach(e=>e.innerHTML=
    ===================================================================== */
 const MOB={list:[],filter:'Todas',loading:false,sheet:null,timer:null,err:'',busy:false,costOpen:false};
 const mEl=()=>document.getElementById('mobileApp');
+/* ---- Aviso de trabajos nuevos para el mecánico (sonido, vibración, banner y título) ---- */
+Object.assign(MOB,{newKeys:new Set(),alerted:new Set(),baseTitle:document.title,sound:(()=>{try{return localStorage.getItem('apsa_sound')!=='0'}catch(e){return true}})()});
+const mobKey=a=>a.id+':'+a.status,mobIsNewKind=a=>a.status==='Pendiente'||a.status==='Rechazada';
+const mobSeenKey=()=>'apsa_seen_'+(CLOUD.session&&CLOUD.session.user?CLOUD.session.user.id:'x');
+function mobSeenGet(){try{const j=localStorage.getItem(mobSeenKey());return j?new Set(JSON.parse(j)):null}catch(e){return null}}
+function mobSeenSave(st){try{localStorage.setItem(mobSeenKey(),JSON.stringify([...st].slice(-800)))}catch(e){}}
+let mobAudio=null;
+function mobUnlockAudio(){try{if(!mobAudio){const C=window.AudioContext||window.webkitAudioContext;if(C)mobAudio=new C()}if(mobAudio&&mobAudio.state==='suspended')mobAudio.resume()}catch(e){}}
+['touchstart','click','keydown'].forEach(ev=>document.addEventListener(ev,mobUnlockAudio,{passive:true}));
+function mobBeep(){try{if(!mobAudio||mobAudio.state!=='running')return;const t=mobAudio.currentTime;[0,.22,.44].forEach((d,i)=>{const o=mobAudio.createOscillator(),g=mobAudio.createGain();o.type='sine';o.frequency.value=i===2?1175:880;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.18);o.connect(g);g.connect(mobAudio.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}}
+function mobNotify(){if(!MOB.sound)return;try{if(navigator.vibrate)navigator.vibrate([250,120,250,120,400])}catch(e){}mobBeep()}
+function mobTitle(){document.title=(MOB.newKeys.size?'('+MOB.newKeys.size+') ':'')+MOB.baseTitle}
+function mobCheckNew(){let seen=mobSeenGet();const cur=MOB.list.filter(mobIsNewKind).map(mobKey);
+ if(seen===null){seen=new Set(cur);mobSeenSave(seen)}
+ MOB.newKeys=new Set(cur.filter(k=>!seen.has(k)));
+ const fresh=[...MOB.newKeys].filter(k=>!MOB.alerted.has(k));
+ if(fresh.length){fresh.forEach(k=>MOB.alerted.add(k));mobNotify()}
+ mobTitle()}
+function mobSee(id){const seen=mobSeenGet()||new Set();let ch=false;[...MOB.newKeys].forEach(k=>{if(k.split(':')[0]===String(id)){MOB.newKeys.delete(k);seen.add(k);ch=true}});if(ch){mobSeenSave(seen);mobTitle()}}
+function mobSeeAll(){const seen=mobSeenGet()||new Set();MOB.newKeys.forEach(k=>seen.add(k));MOB.newKeys=new Set();mobSeenSave(seen);mobTitle();mobRender()}
 const mStage=a=>MECH_STAGES.find(s=>s.f(a));
 async function mobLoad(silent){if(MOB.loading)return;MOB.loading=true;if(!silent)mobRender();
- try{const {data,error}=await CLOUD.sb.rpc('mech_my_activities',{p_days:60});if(error)throw error;MOB.list=data||[];MOB.err='';}
+ try{const {data,error}=await CLOUD.sb.rpc('mech_my_activities',{p_days:60});if(error)throw error;MOB.list=data||[];MOB.err='';mobCheckNew()}
  catch(e){if(/JWT|expired|PGRST301/i.test(String(e.message)+String(e.code))){await cloudLogout();return}if(e.code==='42501'){await forceLogout('Tu acceso fue desactivado o cambió. Contacta al administrador.');return}MOB.err=humanErr(e)}
  MOB.loading=false;if(!MOB.sheet)mobRender()}
-function mobStart(){document.getElementById('loginScreen').style.display='none';mEl().style.display='block';CLOUD.booted=true;mobLoad();
- MOB.timer=setInterval(()=>{if(!document.hidden&&!MOB.sheet&&!MOB.busy)mobLoad(true)},CFG.pollMs||30000);
+function mobPing(){try{if(!document.hidden)CLOUD.sb.rpc('touch_seen').then(()=>{},()=>{})}catch(e){}}
+function mobStart(){document.getElementById('loginScreen').style.display='none';mEl().style.display='block';CLOUD.booted=true;mobLoad();mobPing();setInterval(mobPing,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mobPing()});
+ MOB.timer=setInterval(()=>{if(!document.hidden&&!MOB.sheet&&!MOB.busy)mobLoad(true)},Math.min(CFG.pollMs||30000,15000));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!MOB.sheet)mobLoad(true)});
  mEl().addEventListener('click',mobClick);mEl().addEventListener('submit',mobSubmit)}
 function mobCard(a,c){const done=a.status==='Validada';
  const hist=(a.return_history||[]).length?'<div class="mret"><b>⚠ Devuelta por el jefe de taller</b>'+a.return_history.map((h,i)=>'<div class="mret-i"><span>Devolución '+(i+1)+'</span><p>'+escHtml(h.reason||'')+'</p>'+(h.justification?'<div class="mjust"><b>Tu justificación</b><p>'+escHtml(h.justification)+'</p></div>':'')+'</div>').join('')+'</div>':(a.return_reason?'<div class="mret"><b>⚠ Devuelta por el jefe de taller</b><p>'+escHtml(a.return_reason)+'</p></div>':'');
  const co=a.worker2_name?'<div class="mmeta">Responsables: '+escHtml(a.worker_name||'')+' / '+escHtml(a.worker2_name)+'</div>':'';
  const act=a.status==='Pendiente'?'<button class="mbtn" data-m="start" data-id="'+a.id+'">Iniciar trabajo</button>':(['En proceso','Rechazada','En espera'].includes(a.status)?'<button class="mbtn green" data-m="open" data-id="'+a.id+'">Registrar avance / solicitar cierre</button>':(a.status==='Por validar'?'<div class="mwait">Esperando validación del jefe de taller</div>':''));
- return '<div class="mcard" style="--c:'+c+'"><div class="mtop"><b>'+escHtml(a.unit_id)+' · '+escHtml(a.ods_number)+'</b><span class="mchip">'+escHtml(a.status)+'</span></div><div class="mdesc">'+escHtml(a.description)+'</div><div class="mmeta">'+escHtml(a.area||'—')+' · '+escHtml(a.component||'—')+' · Prioridad '+escHtml(a.priority||'—')+'</div>'+co+(done&&a.result?'<div class="mmeta">Trabajo realizado: '+escHtml(a.result)+'</div>':'')+hist+act+'</div>'}
+ return '<div class="mcard" style="--c:'+c+'"><div class="mtop"><b>'+escHtml(a.unit_id)+' · '+escHtml(a.ods_number)+(MOB.newKeys.has(mobKey(a))?'<span class="mnew">NUEVO</span>':'')+'</b><span class="mchip">'+escHtml(a.status)+'</span></div><div class="mdesc">'+escHtml(a.description)+'</div><div class="mmeta">'+escHtml(a.area||'—')+' · '+escHtml(a.component||'—')+' · Prioridad '+escHtml(a.priority||'—')+'</div>'+co+(done&&a.result?'<div class="mmeta">Trabajo realizado: '+escHtml(a.result)+'</div>':'')+hist+act+'</div>'}
 function mobRender(){const L=MOB.list,cnt=k=>k==='Todas'?L.length:L.filter(MECH_STAGES.find(s=>s.k===k).f).length;
  const tabs=['Todas'].concat(MECH_STAGES.map(s=>s.k)).map(k=>{const st=MECH_STAGES.find(s=>s.k===k);return '<button class="mtab'+(MOB.filter===k?' on':'')+'" data-m="tab" data-k="'+k+'" style="--c:'+(st?st.c:'#14375c')+'"><span>'+k+'</span><b>'+cnt(k)+'</b></button>'}).join('');
  const show=MOB.filter==='Todas'?MECH_STAGES:MECH_STAGES.filter(s=>s.k===MOB.filter);
  const blocks=show.map(s=>{const l=L.filter(s.f);if(!l.length)return '';const head='<div class="mblk-h"><span class="dot" style="background:'+s.c+'"></span><b>'+s.t+'</b><i>'+l.length+'</i></div>',body='<div class="mblk-p">'+s.h+'</div>'+l.map(a=>mobCard(a,s.c)).join('');
   return (s.k==='Validadas'&&MOB.filter==='Todas')?'<details class="mblk"><summary>'+head+'</summary>'+body+'</details>':'<div class="mblk">'+head+body+'</div>'}).join('');
  const nombre=(CLOUD.profile.full_name||'').split(' ')[0];
- mEl().innerHTML='<header class="mhdr"><div><div class="mhi">Hola, '+escHtml(nombre)+'</div><div class="mhs">'+new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})+'</div></div><div class="mhb"><button data-m="refresh" aria-label="Actualizar">⟳</button><button data-m="out">Salir</button></div></header>'
+ mEl().innerHTML='<header class="mhdr"><div><div class="mhi">Hola, '+escHtml(nombre)+'</div><div class="mhs">'+new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})+'</div></div><div class="mhb"><button data-m="bell" aria-label="Sonido de avisos">'+(MOB.sound?'🔔':'🔕')+'</button><button data-m="refresh" aria-label="Actualizar">⟳</button><button data-m="out">Salir</button></div></header>'
+  +(MOB.newKeys.size?'<div class="mnewbar"><span>🔔 '+(MOB.newKeys.size===1?'Tienes 1 trabajo nuevo':'Tienes '+MOB.newKeys.size+' trabajos nuevos')+'</span><button data-m="seeall">Entendido</button></div>':'')
   +(MOB.err?'<div class="moff">⚠ '+escHtml(MOB.err)+' <button data-m="refresh">Reintentar</button></div>':'')
   +'<div class="mtabs">'+tabs+'</div><main class="mlist">'+(MOB.loading&&!L.length?'<div class="mempty">Cargando tus trabajos…</div>':(blocks||'<div class="mempty">No tienes actividades'+(MOB.filter==='Todas'?'':' en «'+MOB.filter+'»')+'.</div>'))+'</main>'
   +(MOB.sheet?mobSheet():'')}
@@ -722,9 +776,11 @@ function mobSheet(){const a=MOB.list.find(x=>x.id===MOB.sheet);if(!a)return '';c
 async function mobClick(e){const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,id=+b.dataset.id;
  if(m==='tab'){MOB.filter=b.dataset.k;mobRender();window.scrollTo(0,0)}
  else if(m==='refresh')mobLoad();
+ else if(m==='bell'){MOB.sound=!MOB.sound;try{localStorage.setItem('apsa_sound',MOB.sound?'1':'0')}catch(_){}mobUnlockAudio();if(MOB.sound)setTimeout(mobNotify,60);mobRender();toast(MOB.sound?'Avisos con sonido y vibración activados':'Avisos en silencio (solo el aviso en pantalla)')}
+ else if(m==='seeall')mobSeeAll();
  else if(m==='out')cloudLogout();
- else if(m==='start'){b.disabled=true;b.textContent='Iniciando…';MOB.busy=true;const {error}=await CLOUD.sb.rpc('mech_start',{p_id:id});MOB.busy=false;if(error)toast(humanErr(error));else toast('Trabajo iniciado');MOB.loading=false;await mobLoad(true)}
- else if(m==='open'){MOB.sheet=id;MOB.costOpen=false;mobRender();const f=document.getElementById('mForm');if(f)f.querySelector('textarea').focus()}
+ else if(m==='start'){mobSee(id);b.disabled=true;b.textContent='Iniciando…';MOB.busy=true;const {error}=await CLOUD.sb.rpc('mech_start',{p_id:id});MOB.busy=false;if(error)toast(humanErr(error));else toast('Trabajo iniciado');MOB.loading=false;await mobLoad(true)}
+ else if(m==='open'){mobSee(id);MOB.sheet=id;MOB.costOpen=false;mobRender();const f=document.getElementById('mForm');if(f)f.querySelector('textarea').focus()}
  else if(m==='close'){MOB.sheet=null;mobRender();mobLoad(true)}
  else if(m==='cost'){MOB.costOpen=!MOB.costOpen;const c=document.getElementById('mCosts');c.style.display=MOB.costOpen?'grid':'none';b.textContent=MOB.costOpen?'− Ocultar costos':'＋ Registrar costos (reparaciones foráneas)'}}
 mEl&&document.addEventListener('change',e=>{if(e.target.name==='outcome'){const n=document.getElementById('mNotes');if(n){const need=e.target.value!=='done';n.style.display=need?'block':'none';n.querySelector('textarea').required=need}}});
