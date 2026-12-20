@@ -673,15 +673,20 @@ function diffTable(T){const cur=new Map(db[T.arr].map(o=>[o.id,T.to(o)])),sn=CLO
  cur.forEach((row,id)=>{const s=sn.get(id);if(!s)ins.push(row);else{const patch={};let ch=false;for(const k in row){if(JSON.stringify(row[k])!==JSON.stringify(s.row[k])){patch[k]=row[k];ch=true}}if(ch)upd.push({id,patch})}});
  sn.forEach((s,id)=>{if(!cur.has(id))del.push(id)});return{ins,upd,del}}
 const CAT_TABLES=['units','staff','operators','vendors'];
-async function doSync(){
- for(const T of TBL){if(CLOUD.profile.role!=='admin'&&CAT_TABLES.includes(T.name))continue;const {ins,upd,del}=diffTable(T);
-  if(ins.length){const {data,error}=await CLOUD.sb.from(T.name).insert(ins).select('id,updated_at');if(error)throw error;data.forEach(d=>{CLOUD.snap[T.name].set(d.id,{row:clone(ins.find(r=>r.id===d.id)),ver:d.updated_at})})}
-  for(const u of upd){const s=CLOUD.snap[T.name].get(u.id);let q=CLOUD.sb.from(T.name).update(u.patch).eq('id',u.id);if(s&&s.ver)q=q.eq('updated_at',s.ver);
+async function syncUpd(T,upd){for(const u of upd){const s=CLOUD.snap[T.name].get(u.id);let q=CLOUD.sb.from(T.name).update(u.patch).eq('id',u.id);if(s&&s.ver)q=q.eq('updated_at',s.ver);
    const {data,error}=await q.select('id,updated_at');if(error)throw error;
    if(!data||!data.length){const {data:cur}=await CLOUD.sb.from(T.name).select('updated_at').eq('id',u.id);
     const e=new Error(cur&&cur.length&&cur[0].updated_at!==(s&&s.ver)?'Otro usuario modificó este registro mientras lo editabas. Se actualizaron los datos; repite tu cambio.':'Tu usuario no tiene permiso para modificar este registro.');e.code='CONFLICT';throw e}
-   CLOUD.snap[T.name].set(u.id,{row:Object.assign({},s.row,clone(u.patch)),ver:data[0].updated_at})}
-  for(const id of del){const {error}=await CLOUD.sb.from(T.name).delete().eq('id',id);if(error)throw error;CLOUD.snap[T.name].delete(id)}}}
+   CLOUD.snap[T.name].set(u.id,{row:Object.assign({},s.row,clone(u.patch)),ver:data[0].updated_at})}}
+async function syncDel(T,del){for(const id of del){const {error}=await CLOUD.sb.from(T.name).delete().eq('id',id);if(error)throw error;CLOUD.snap[T.name].delete(id)}}
+/* Orden de envío: primero se crean las ODS, luego se guardan las actividades y AL FINAL se actualizan/eliminan las ODS.
+   Así, al validar la última actividad, el servidor ya la ve validada cuando recibe el cierre de la ODS. */
+async function doSync(){const later=[];
+ for(const T of TBL){if(CLOUD.profile.role!=='admin'&&CAT_TABLES.includes(T.name))continue;const {ins,upd,del}=diffTable(T);
+  if(ins.length){const {data,error}=await CLOUD.sb.from(T.name).insert(ins).select('id,updated_at');if(error)throw error;data.forEach(d=>{CLOUD.snap[T.name].set(d.id,{row:clone(ins.find(r=>r.id===d.id)),ver:d.updated_at})})}
+  if(T.name==='ods'){later.push([T,upd,del]);continue}
+  await syncUpd(T,upd);await syncDel(T,del)}
+ for(const [T,upd,del] of later){await syncUpd(T,upd);await syncDel(T,del)}}
 function cloudSave(){CLOUD.pending++;setSync('saving');
  CLOUD.queue=CLOUD.queue.then(doSync).then(()=>{CLOUD.pending--;if(!CLOUD.pending){setSync('ok');pollChanges()}}).catch(async e=>{CLOUD.pending--;
   toast(humanErr(e));setSync('error');
