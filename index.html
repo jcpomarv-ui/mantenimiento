@@ -729,6 +729,10 @@ function mobNotify(){if(!MOB.sound)return;try{if(navigator.vibrate)navigator.vib
 function mobTitle(){document.title=(MOB.newKeys.size?'('+MOB.newKeys.size+') ':'')+MOB.baseTitle}
 function mobCheckNew(){let seen=mobSeenGet();const cur=MOB.list.filter(mobIsNewKind).map(mobKey);
  if(seen===null){seen=new Set(cur);mobSeenSave(seen)}
+ /* Si un trabajo ya no está en su lista (el jefe lo desasignó o lo reasignó a otro), se olvida: si se lo vuelven a asignar, avisa otra vez */
+ const ids=new Set(MOB.list.map(x=>String(x.id)));let gone=false;
+ [...seen].forEach(k=>{if(!ids.has(k.split(':')[0])){seen.delete(k);gone=true}});[...MOB.alerted].forEach(k=>{if(!ids.has(k.split(':')[0]))MOB.alerted.delete(k)});
+ if(gone)mobSeenSave(seen)
  MOB.newKeys=new Set(cur.filter(k=>!seen.has(k)));
  const fresh=[...MOB.newKeys].filter(k=>!MOB.alerted.has(k));
  if(fresh.length){fresh.forEach(k=>MOB.alerted.add(k));mobNotify()}
