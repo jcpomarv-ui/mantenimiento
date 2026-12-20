@@ -467,7 +467,7 @@ CATS.units.cols.splice(1,0,['Situación operativa',unitSit]);CATS.units.cols=CAT
 CATS.staff.cols=CATS.staff.cols.filter(x=>x[0]!=='Actividades abiertas');CATS.staff.cols.splice(1,0,['Situación operativa',staffSit]);
 /* ---- Conexión del personal de taller (última vez que tuvieron la app abierta) ---- */
 const PRES={map:{},offset:0,ok:false,timer:null};
-const PRES_ONLINE_MS=150000;
+const PRES_ONLINE_MS=120000;
 const presNow=()=>Date.now()+PRES.offset;
 function presOnlineCount(){return Object.values(PRES.map).filter(t=>t&&presNow()-t<PRES_ONLINE_MS).length}
 function presText(t){const d=presNow()-t,m=Math.floor(d/60000);if(m<1)return 'hace un momento';if(m<60)return 'hace '+m+' min';const D=new Date(t),hh=D.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false}),dias=Math.floor((new Date(presNow()).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/86400000);
@@ -478,8 +478,9 @@ function presCell(staffId){if(!CLOUD_MODE||!PRES.ok)return '<span class="pres of
 async function presLoad(){if(!CLOUD_MODE||!CLOUD.sb||!CLOUD.profile||!['admin','jefe'].includes(CLOUD.profile.role))return;
  try{const {data,error}=await CLOUD.sb.rpc('staff_presence');if(error)throw error;const m={};let so=null;(data||[]).forEach(r=>{m[r.staff_id]=r.last_seen?new Date(r.last_seen).getTime():null;if(r.server_now)so=new Date(r.server_now).getTime()});PRES.map=m;if(so)PRES.offset=so-Date.now();PRES.ok=true}
  catch(e){PRES.ok=false}
- if(curPage==='catalogStaff'&&typeof modalOpen==='function'&&!modalOpen()){const t=document.getElementById('catTable');if(t){t.innerHTML=catTable('staff');const k=document.querySelector('.kpisn');if(k){const l=CATS.staff.list();k.innerHTML=CATS.staff.kpis(l).map(x=>'<div class="kpi2" style="--c:'+x[2]+'"><div class="top"><span>'+x[0]+'</span></div><div class="val">'+x[1]+'</div>'+(x[3]?'<div class="foot">'+x[3]+'</div>':'')+'</div>').join('')}}}}
-function presStart(){presLoad();clearInterval(PRES.timer);PRES.timer=setInterval(()=>{if(!document.hidden)presLoad()},30000)}
+ presPaint()}
+function presPaint(){if(curPage==='catalogStaff'&&!modalOpen()){const t=document.getElementById('catTable');if(t){t.innerHTML=catTable('staff');const k=document.querySelector('.kpisn');if(k){const l=CATS.staff.list();k.innerHTML=CATS.staff.kpis(l).map(x=>'<div class="kpi2" style="--c:'+x[2]+'"><div class="top"><span>'+x[0]+'</span></div><div class="val">'+x[1]+'</div>'+(x[3]?'<div class="foot">'+x[3]+'</div>':'')+'</div>').join('')}}}}
+function presStart(){presLoad();clearInterval(PRES.timer);clearInterval(PRES.paint);PRES.timer=setInterval(()=>{if(!document.hidden)presLoad()},20000);PRES.paint=setInterval(()=>{if(!document.hidden)presPaint()},10000)}
 function catPage(kind){const c=CATS[kind],l=c.list(),on=l.filter(isOn).length,k=c.kpis?c.kpis(l):[['Registros',l.length,'#14375c'],['Vigentes',on,'#16865c'],['Inhabilitados',l.length-on,'#c94b4b']];
 return head(c.title,c.sub,'<button type="button" data-cat="'+kind+'" data-act="new">'+c.add+'</button>')+'<div class="kpisn">'+k.map(x=>'<div class="kpi2" style="--c:'+x[2]+'"><div class="top"><span>'+x[0]+'</span></div><div class="val">'+x[1]+'</div>'+(x[3]?'<div class="foot">'+x[3]+'</div>':'')+'</div>').join('')+'</div><div class="filters"><input id="catSearch" data-kind="'+kind+'" placeholder="'+c.ph+'">'+(c.sitOpts?'<select id="catSituation"><option value="">Toda la situación operativa</option>'+c.sitOpts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>':'')+'<select id="catStatus"><option value="">Todo el catálogo</option><option value="active">Solo vigentes</option><option value="inactive">Solo inhabilitados</option></select></div><div id="catTable">'+catTable(kind,'','','')+'</div>'}
 function catTable(kind,q0,st0,si0){const c=CATS[kind],all=c.list(),q=(q0??document.getElementById('catSearch')?.value??'').trim().toLocaleLowerCase('es-MX'),st=st0??document.getElementById('catStatus')?.value??'',si=si0??document.getElementById('catSituation')?.value??'';
