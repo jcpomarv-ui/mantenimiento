@@ -297,8 +297,12 @@ function odsUnassignedTotal(){return db.ods.filter(o=>o.status!=='Cerrada'&&unas
 /* ---- Reportes levantados por operadores desde el celular ---- */
 function operatorPending(o){return o.source==='operador'&&o.status!=='Cerrada'&&(unassignedCount(o)>0||!!o.kmAlert)}
 function odsOperatorTotal(){return db.ods.filter(operatorPending).length}
-function navBadges(){try{const b=document.querySelector('#nav button[data-page="ods"]');if(!b||typeof db==='undefined'||!db.ods)return;let e=b.querySelector('.navbadge');if(!e){e=document.createElement('span');e.className='navbadge';e.title='Reportes de operador por completar o con km por revisar. Clic para verlos';e.onclick=ev=>{ev.stopPropagation();goOdsOperator()};b.appendChild(e)}
- const n=db.ods.filter(operatorPending).length;e.textContent=n>99?'99+':n;e.classList.toggle('on',n>0)}catch(x){}}
+function navBadges(){try{if(typeof db==='undefined'||!db.ods||!db.activities)return;
+ const sets=[['ods',db.ods.filter(operatorPending).length,'Reportes de operador por completar o con km por revisar. Clic para verlos',()=>goOdsOperator()],
+  ['activities',db.activities.filter(a=>a.status==='Pendiente'&&!a.worker).length,'Actividades sin responsable. Clic para verlas',()=>page('activities')],
+  ['validation',db.activities.filter(a=>a.status==='Por validar').length,'Trabajos por validar. Clic para verlos',()=>page('validation')]];
+ for(const [pg,n,tip,go] of sets){const b=document.querySelector('#nav button[data-page="'+pg+'"]');if(!b)continue;let e=b.querySelector('.navbadge');if(!e){e=document.createElement('span');e.className='navbadge';e.title=tip;e.onclick=ev=>{ev.stopPropagation();go()};b.appendChild(e)}
+  const t=n>99?'99+':String(n);if(e.textContent!==t)e.textContent=t;e.classList.toggle('on',n>0)}}catch(x){}}
 setInterval(navBadges,1500);
 function toggleOdsOperator(){odsOnlyOperator=!odsOnlyOperator;const b=document.getElementById('btnOdsOperator');if(b)b.classList.toggle('on',odsOnlyOperator);filterOds()}
 function goOdsOperator(){page('ods');odsOnlyOperator=true;const b=document.getElementById('btnOdsOperator');if(b)b.classList.add('on');filterOds()}
