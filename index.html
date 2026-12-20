@@ -239,6 +239,7 @@ body.role-jefe [data-cat][data-act="new"],body.role-jefe [data-cat][data-act="ed
 .ms-clear{display:block;width:100%;margin-top:4px;padding:8px!important;background:transparent!important;color:#2f80c9!important;border-top:1px solid #e6ecf3!important;border-radius:0 0 8px 8px!important;box-shadow:none!important;font-size:12.5px;font-weight:600}
 .navbadge{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#e5484d;color:#fff;font-size:12px;font-weight:800;display:none;align-items:center;justify-content:center;animation:navblink 1.1s ease-in-out infinite;box-shadow:0 0 0 0 #e5484d99}
 .navbadge.on{display:inline-flex}
+.navbadge.green{background:#16865c;animation:none;box-shadow:none}
 @keyframes navblink{0%,100%{opacity:1;box-shadow:0 0 0 0 #e5484d88}50%{opacity:.45;box-shadow:0 0 0 7px #e5484d00}}
 @media(prefers-reduced-motion:reduce){.navbadge{animation:none}}
 @media(max-width:650px){.navbadge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;font-size:10px;padding:0 4px}}
@@ -327,8 +328,9 @@ function odsOperatorTotal(){return db.ods.filter(operatorPending).length}
 function navBadges(){try{if(typeof db==='undefined'||!db.ods||!db.activities)return;
  const sets=[['ods',db.ods.filter(operatorPending).length,'Reportes de operador por completar o con km por revisar. Clic para verlos',()=>goOdsOperator()],
   ['activities',db.activities.filter(a=>a.status==='Pendiente'&&!isAssigned(a)).length,'Actividades sin responsable. Clic para verlas',()=>page('activities')],
-  ['validation',db.activities.filter(a=>a.status==='Por validar').length,'Trabajos por validar. Clic para verlos',()=>page('validation')]];
- for(const [pg,n,tip,go] of sets){const b=document.querySelector('#nav button[data-page="'+pg+'"]');if(!b)continue;let e=b.querySelector('.navbadge');if(!e){e=document.createElement('span');e.className='navbadge';e.title=tip;e.onclick=ev=>{ev.stopPropagation();go()};b.appendChild(e)}
+  ['validation',db.activities.filter(a=>a.status==='Por validar').length,'Trabajos por validar. Clic para verlos',()=>page('validation')],
+  ['catalogStaff',presOnlineCount(),'Personal de taller en línea ahora. Clic para ver quién',()=>page('catalogStaff'),'green']];
+ for(const [pg,n,tip,go,cls] of sets){const b=document.querySelector('#nav button[data-page="'+pg+'"]');if(!b)continue;let e=b.querySelector('.navbadge');if(!e){e=document.createElement('span');e.className='navbadge'+(cls?' '+cls:'');e.title=tip;e.onclick=ev=>{ev.stopPropagation();go()};b.appendChild(e)}
   const t=n>99?'99+':String(n);if(e.textContent!==t)e.textContent=t;e.classList.toggle('on',n>0)}}catch(x){}}
 setInterval(navBadges,1500);
 function toggleOdsOperator(){odsOnlyOperator=!odsOnlyOperator;const b=document.getElementById('btnOdsOperator');if(b)b.classList.toggle('on',odsOnlyOperator);filterOds()}
